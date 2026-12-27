@@ -165,12 +165,13 @@ function page() {
   .wrap { max-width: 680px; margin: 0 auto; padding: 28px 20px 0; }
   header.top { padding: 8px 0 20px; }
   h1 { font-size: 34px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); font-size: 16px; margin: 0; }
+  .sub { color: #5E5648; font-size: 18px; margin: 0; }
   form.add {
-    display: flex; gap: 12px; margin: 8px 0 26px; flex-wrap: wrap;
+    display: flex; gap: 12px; margin: 8px 0 26px; flex-wrap: wrap; align-items: flex-end;
   }
+  .field-group { flex: 1 1 320px; display: flex; flex-direction: column; }
   form.add input[type=text] {
-    flex: 1 1 320px; min-height: 64px; font-size: 22px; padding: 0 18px;
+    width: 100%; min-height: 64px; font-size: 22px; padding: 0 18px;
     border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink);
   }
   form.add input[type=text]::placeholder { color: #9A9182; }
@@ -181,7 +182,8 @@ function page() {
   }
   button.primary:hover { background: #9A4707; }
   button.primary:focus-visible, .check:focus-visible, button.link:focus-visible { outline: 3px solid rgba(180, 83, 9, .45); outline-offset: 2px; }
-  .count { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 12px; }
+  .count { font-size: 17px; text-transform: uppercase; letter-spacing: .07em; color: #5E5648; margin: 0 0 12px; font-weight: 600; }
+  .field-label { display: block; font-size: 18px; color: #5E5648; margin: 0 0 8px; font-weight: 600; }
   ul.list { list-style: none; margin: 0; padding: 0; }
   li.item {
     display: flex; gap: 16px; align-items: flex-start;
@@ -191,7 +193,7 @@ function page() {
   li.item.done { background: #FAF7F0; box-shadow: none; }
   .toggle-form { margin: 0; }
   .check {
-    width: 58px; height: 58px; border-radius: 14px; border: 2px solid #C9BEA8; background: var(--surface);
+    width: 64px; height: 64px; border-radius: 16px; border: 3px solid #B7AA90; background: var(--surface);
     display: grid; place-items: center; cursor: pointer; flex: 0 0 auto; padding: 0;
   }
   .check:hover { border-color: var(--accent); }
@@ -202,10 +204,10 @@ function page() {
   li.item.done p.name { color: #8A8172; text-decoration: line-through; text-decoration-thickness: 2px; }
   .qty { font-size: 18px; font-weight: 500; color: var(--muted); }
   p.note { margin: 4px 0 0; font-size: 18px; color: var(--muted); overflow-wrap: anywhere; }
-  p.meta { margin: 8px 0 0; font-size: 15px; color: #8A8172; }
+  p.meta { margin: 8px 0 0; font-size: 17px; color: #6B6355; }
   p.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 16px; padding: 28px; text-align: center; color: var(--muted); margin: 0; }
-  h2.section { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 34px 0 12px; font-weight: 600; }
-  footer { margin-top: 40px; color: #8A8172; font-size: 15px; }
+  h2.section { font-size: 17px; text-transform: uppercase; letter-spacing: .07em; color: #5E5648; margin: 34px 0 12px; font-weight: 600; }
+  footer { margin-top: 40px; color: #6B6355; font-size: 17px; }
   @media (prefers-reduced-motion: no-preference) {
     li.item { transition: border-color .16s ease, background .16s ease; }
   }
@@ -219,7 +221,10 @@ function page() {
     </header>
 
     <form class="add" method="post" action="/add" aria-label="Add something to buy">
-      <input type="text" name="name" id="new-item" placeholder="Type what you need..." autocomplete="off" enterkeyhint="done" maxlength="120" required aria-label="What do you need to buy">
+      <div class="field-group">
+        <label class="field-label" for="new-item">Add something to the list</label>
+        <input type="text" name="name" id="new-item" placeholder="Type what you need..." autocomplete="off" enterkeyhint="done" maxlength="120" required>
+      </div>
       <button class="primary" type="submit">Add</button>
     </form>
 
@@ -245,6 +250,13 @@ function page() {
       }
     } catch {}
   }
+  // Tapping anywhere on a card ticks it off — the button still works with JS off.
+  document.addEventListener("click", (e) => {
+    const li = e.target.closest("li.item");
+    if (!li || e.target.closest("button")) return;
+    const form = li.querySelector("form.toggle-form");
+    if (form) form.submit();
+  });
   setInterval(refresh, 8000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 </script>
